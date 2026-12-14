@@ -74,10 +74,54 @@ merged_data = merged_data.dropna()
 # Reset the index
 merged_data = merged_data.reset_index(drop=True)
 
-# Verify merged monthly data
-print("\n--- Merged Monthly Data ---")
-print(merged_data.head())
-print(merged_data.tail())
-print("Shape:", merged_data.shape)
-print("Missing values:")
-print(merged_data.isna().sum())
+#-------Data Preperation Complete, Below is Analysis-------
+
+#Create a DataFrame for monthly financial analysis and to maintain copy of original merged data
+monthly_data = merged_data.copy()
+
+markets = ["SP500", "Nasdaq", "US_Dollar", "Crude_Oil"]
+#Calculate monthly market returns
+for market in markets:
+    monthly_data[f"{market}_Return"] = (
+        monthly_data[market].pct_change() * 100
+    )
+
+#Calculate monthly interest rate changes in basis points, data already represented as percentages so 
+#want to calculate absolute change rather than percentage change
+monthly_data["Rate_Change_bps"] = (
+    monthly_data["Fed_Funds_Rate"].diff() * 100
+).round(2)
+
+#Remove observations without a previous period, can't represent market change without a prior value
+monthly_data = monthly_data.dropna()
+monthly_data = monthly_data.reset_index(drop=True)
+
+#Classify the interest rate environment
+def classify_rate(change):
+    if change > 0:
+        return "Rising"
+    elif change < 0:
+        return "Falling"
+    else:
+        return "Unchanged"
+    
+monthly_data["Rate_Environment"] = (
+    monthly_data["Rate_Change_bps"].apply(classify_rate)
+)
+
+#Create date-based columns for dashboard filtering
+monthly_data["Year"] = monthly_data["Date"].dt.year
+monthly_data["Month"] = monthly_data["Date"].dt.month
+monthly_data["Quarter"] = monthly_data["Date"].dt.quarter
+
+# Verify monthly financial analysis
+print("\n--- Monthly Financial Analysis ---")
+print(monthly_data.head().to_string(index=False))
+print(monthly_data.tail().to_string(index=False))
+print("Shape:", monthly_data.shape)
+
+print("\nRate Environment Counts:")
+print(monthly_data["Rate_Environment"].value_counts())
+
+print("\nMissing values:")
+print(monthly_data.isna().sum())
