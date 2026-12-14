@@ -13,7 +13,7 @@ series = {
 
 datasets = {}
 
-# Retrieve each financial dataset from FRED
+#Retrieve each financial dataset from FRED
 for name, series_id in series.items():
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 
@@ -23,11 +23,31 @@ for name, series_id in series.items():
     df = pd.read_csv(StringIO(response.text))
     datasets[name] = df
 
-# Inspect each dataset
+#Clean and standardize each dataset
+for name, df in datasets.items():
+   #Rename columns
+    df = df.rename(columns={
+        "observation_date": "Date",
+        series[name]: name
+    })
+    #Convert dates from strings to datetime
+    df["Date"] = pd.to_datetime(df["Date"])
+
+    #Remove rows with missing values
+    df = df.dropna()
+
+    #Sort observations by date
+    df = df.sort_values("Date")
+    #Reset row numbers after deleting missing observations
+    df = df.reset_index(drop=True)
+
+    #Store the cleaned and standardized dataset back into the datasets dictionary
+    datasets[name] = df
+
+#Verify cleaned datasets
 for name, df in datasets.items():
     print(f"\n--- {name} ---")
     print(df.head())
-    print(df.tail())
     print("Shape:", df.shape)
     print("Data types:")
     print(df.dtypes)
