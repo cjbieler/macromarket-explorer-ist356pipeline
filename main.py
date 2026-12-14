@@ -44,12 +44,40 @@ for name, df in datasets.items():
     #Store the cleaned and standardized dataset back into the datasets dictionary
     datasets[name] = df
 
-#Verify cleaned datasets
+#Convert each dataset to monthly frequency
+monthly_datasets = {}
 for name, df in datasets.items():
-    print(f"\n--- {name} ---")
-    print(df.head())
-    print("Shape:", df.shape)
-    print("Data types:")
-    print(df.dtypes)
-    print("Missing values:")
-    print(df.isna().sum())
+    df = df.resample("ME", on="Date").last().reset_index()
+    monthly_datasets[name] = df
+
+#Merge all monthly datasets, start with SP500
+merged_data = monthly_datasets["SP500"]
+
+for name, df in monthly_datasets.items():
+    if name != "SP500":
+        merged_data = pd.merge(
+            merged_data,
+            df,
+            on="Date",
+            how="inner"
+        )
+
+#Exclude the current incomplete month to avoid comparing incomplete data
+current_month = pd.Timestamp.today().replace(day=1).normalize()
+merged_data = merged_data[
+    merged_data["Date"] < current_month
+]
+
+# Remove months with missing financial observations
+merged_data = merged_data.dropna()
+
+# Reset the index
+merged_data = merged_data.reset_index(drop=True)
+
+# Verify merged monthly data
+print("\n--- Merged Monthly Data ---")
+print(merged_data.head())
+print(merged_data.tail())
+print("Shape:", merged_data.shape)
+print("Missing values:")
+print(merged_data.isna().sum())
