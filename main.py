@@ -114,14 +114,50 @@ monthly_data["Year"] = monthly_data["Date"].dt.year
 monthly_data["Month"] = monthly_data["Date"].dt.month
 monthly_data["Quarter"] = monthly_data["Date"].dt.quarter
 
-# Verify monthly financial analysis
-print("\n--- Monthly Financial Analysis ---")
-print(monthly_data.head().to_string(index=False))
-print(monthly_data.tail().to_string(index=False))
-print("Shape:", monthly_data.shape)
+#Similar Steps for Quarterly Data Below
+
+#Convert monthly observations to quarterly frequency
+quarterly_data = merged_data.resample("QE", on="Date").last().reset_index()
+
+#Exclude incomplete quarters
+latest_month = merged_data["Date"].max()
+#This approach dynamically excludes quarters whose end date is beyond our latest available monthly observation
+quarterly_data = quarterly_data[
+    quarterly_data["Date"] <= latest_month
+]
+
+#Calculate quarterly market returns, same process as monthly returns
+for market in markets:
+    quarterly_data[f"{market}_Return"] = (
+        quarterly_data[market].pct_change() * 100
+    )
+
+#Calculate quarterly interest rate changes, again same process as monthly changes
+quarterly_data["Rate_Change_bps"] = (
+    quarterly_data["Fed_Funds_Rate"].diff() * 100
+).round(2)
+
+#Remove observations without a previous quarter, same as monthly data can't show changes without a prior value
+quarterly_data = quarterly_data.dropna()
+quarterly_data = quarterly_data.reset_index(drop=True)
+
+#Classify quarterly interest rate environments, reusing already defined classify_rate function
+quarterly_data["Rate_Environment"] = (
+    quarterly_data["Rate_Change_bps"].apply(classify_rate)
+)
+
+# Create date-based columns for dashboard filtering
+quarterly_data["Year"] = quarterly_data["Date"].dt.year
+quarterly_data["Quarter"] = quarterly_data["Date"].dt.quarter
+
+# Verify quarterly financial analysis
+print("\n--- Quarterly Financial Analysis ---")
+print(quarterly_data.head().to_string(index=False))
+print(quarterly_data.tail().to_string(index=False))
+print("Shape:", quarterly_data.shape)
 
 print("\nRate Environment Counts:")
-print(monthly_data["Rate_Environment"].value_counts())
+print(quarterly_data["Rate_Environment"].value_counts())
 
 print("\nMissing values:")
-print(monthly_data.isna().sum())
+print(quarterly_data.isna().sum())
