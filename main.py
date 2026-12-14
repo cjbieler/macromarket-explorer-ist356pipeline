@@ -2,28 +2,34 @@ import requests
 import pandas as pd
 from io import StringIO
 
-# Retrieve S&P 500 data from FRED
-url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+# Financial datasets and their FRED series IDs so that we can efficiently retrieve the data
+series = {
+    "SP500": "SP500",
+    "Nasdaq": "NASDAQCOM",
+    "US_Dollar": "DTWEXBGS",
+    "Crude_Oil": "DCOILWTICO",
+    "Fed_Funds_Rate": "FEDFUNDS"
+}
 
-response = requests.get(url, timeout=30)
+datasets = {}
 
-#print the http response
-print(response.status_code)
-# Print the first 500 characters of the response text for testing purposes
-print(response.text[:500])
+# Retrieve each financial dataset from FRED
+for name, series_id in series.items():
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 
-# Convert the CSV response into a DataFrame
-sp500 = pd.read_csv(StringIO(response.text))
+    response = requests.get(url, timeout=30)
 
-print(sp500.head())
+    print(name, response.status_code)
+    df = pd.read_csv(StringIO(response.text))
+    datasets[name] = df
 
-# Convert the CSV response into a DataFrame
-sp500 = pd.read_csv(StringIO(response.text))
-
-print(sp500.head())
-
-# Inspect the dataset
-print(sp500.tail())
-print(sp500.shape)
-print(sp500.dtypes)
-print(sp500.isna().sum())
+# Inspect each dataset
+for name, df in datasets.items():
+    print(f"\n--- {name} ---")
+    print(df.head())
+    print(df.tail())
+    print("Shape:", df.shape)
+    print("Data types:")
+    print(df.dtypes)
+    print("Missing values:")
+    print(df.isna().sum())
