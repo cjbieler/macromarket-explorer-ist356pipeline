@@ -1,6 +1,7 @@
 import requests
 import pandas as pd
 from io import StringIO
+from pathlib import Path
 
 # Financial datasets and their FRED series IDs so that we can efficiently retrieve the data
 series = {
@@ -150,14 +151,17 @@ quarterly_data["Rate_Environment"] = (
 quarterly_data["Year"] = quarterly_data["Date"].dt.year
 quarterly_data["Quarter"] = quarterly_data["Date"].dt.quarter
 
-# Verify quarterly financial analysis
-print("\n--- Quarterly Financial Analysis ---")
-print(quarterly_data.head().to_string(index=False))
-print(quarterly_data.tail().to_string(index=False))
-print("Shape:", quarterly_data.shape)
+#Create a directory for processed data
+output_dir = Path(__file__).resolve().parent / "data"
+output_dir.mkdir(exist_ok=True)
 
-print("\nRate Environment Counts:")
-print(quarterly_data["Rate_Environment"].value_counts())
+#Export processed datasets to CSV files
+monthly_data.to_csv(output_dir / "monthly_data.csv", index=False)
 
-print("\nMissing values:")
-print(quarterly_data.isna().sum())
+quarterly_data.to_csv(output_dir / "quarterly_data.csv", index=False)
+
+#Confirm successful data export
+print("\nData export complete!")
+print("Monthly observations:", len(monthly_data))
+print("Quarterly observations:", len(quarterly_data))
+print("Files saved to:", output_dir)
