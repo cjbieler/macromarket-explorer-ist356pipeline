@@ -1,49 +1,95 @@
-# macromarket-explorer-ist356pipeline
+# MacroMarket Explorer
 
 ## Project Overview
 
-MacroMarket Explorer is an interactive Python data pipeline designed to explore the relationship between interest rate movements and financial market performance.
+MacroMarket Explorer is an interactive financial dashboard that allows users to explore historical financial market performance across changing interest rate environments. The application is designed for students, investors, and individuals interested in understanding the relationship between interest rates and financial markets.
 
-The project collects historical financial data, cleans and combines multiple datasets, calculates market performance and interest rate changes, and presents the results through an interactive Streamlit dashboard.
-
-## Research Question
-
-How have different financial markets performed across changing interest rate environments?
-
-## Target Audience
-
-Finance students, investors, and individuals interested in understanding the historical relationship between interest rates and financial markets.
+Users can analyze monthly or quarterly market returns, select specific time periods, compare financial markets, and examine average returns during rising, falling, and unchanged interest rate environments.
 
 ## Data Sources
 
-Historical financial data will be acquired from Federal Reserve Economic Data (FRED).
+All financial data is acquired directly from Federal Reserve Economic Data (FRED), maintained by the Federal Reserve Bank of St. Louis.
 
-The planned datasets include:
+| Dataset | FRED Series ID |
+|---|---|
+| S&P 500 | SP500 |
+| Nasdaq Composite | NASDAQCOM |
+| US Dollar Index | DTWEXBGS |
+| WTI Crude Oil | DCOILWTICO |
+| Effective Federal Funds Rate | FEDFUNDS |
 
-- Effective Federal Funds Rate (FEDFUNDS)
-- S&P 500 Index (SP500)
-- Nasdaq Composite Index (NASDAQCOM)
-- Broad US Dollar Index (DTWEXBGS)
-- WTI Crude Oil Prices (DCOILWTICO)
+Source: https://fred.stlouisfed.org/
 
-## Planned Features
+## Installation and Execution
 
-- Automated historical data acquisition
-- Data cleaning and merging
-- Monthly and quarterly market performance calculations
-- Interest rate change analysis
-- Interactive year, quarter, and market selection
-- Financial market visualizations
-- Downloadable processed data
+Install the required Python packages:
 
-## Technologies
+```bash
+pip install -r requirements.txt
+```
 
-- Python
-- Pandas
-- Requests
-- Matplotlib
-- Streamlit
+Run the data pipeline to acquire, clean, transform, and export the financial data:
 
-## Project Status
+```bash
+python main.py
+```
 
-Currently in development. Installation instructions, methodology, limitations, and an AI use statement will be added as the project progresses.
+Launch the interactive dashboard:
+
+```bash
+streamlit run app.py
+```
+
+The data pipeline must be executed before launching the dashboard.
+
+## Project Structure
+
+- `main.py` — Data acquisition, cleaning, transformation, financial calculations, validation, and export.
+- `visualizations.py` — Reusable Matplotlib visualization functions.
+- `app.py` — Interactive Streamlit dashboard.
+- `requirements.txt` — Required Python packages.
+- `data/` — Automatically generated monthly and quarterly CSV files.
+
+The generated data directory is excluded from version control because its contents can be reproduced by running the data pipeline.
+
+## Data Processing and Methodology
+
+The pipeline performs the following steps:
+
+1. Retrieves five financial datasets from FRED using HTTP requests.
+2. Standardizes column names, converts dates, and removes missing observations.
+3. Resamples and merges the datasets into monthly observations.
+4. Excludes incomplete time periods.
+5. Calculates monthly and quarterly market returns.
+6. Calculates interest rate changes in basis points.
+7. Classifies interest rate environments as rising, falling, or unchanged.
+8. Exports the processed datasets as CSV files.
+
+Market returns are calculated as percentage changes in market index levels or prices. Interest rate changes are calculated as absolute differences in the effective federal funds rate and converted into basis points.
+
+Quarterly calculations use the final monthly observation of each completed quarter.
+
+## Dashboard Features
+
+- Monthly and quarterly analysis
+- Year and quarter filtering
+- Financial market selection
+- Interest rate trends
+- Individual period market return comparisons
+- Average market returns by interest rate environment
+- Interactive financial data table
+- Downloadable filtered financial data
+
+## Limitations
+
+The available historical period depends on the overlapping availability of the FRED datasets. Market returns represent price or index changes and do not necessarily include dividends or other investment income.
+
+Historical relationships between interest rates and market returns do not establish causation. Other economic and market factors may influence financial performance.
+
+The pipeline includes data validation and error handling, although automated unit testing has not been implemented.
+
+## AI Usage
+
+ChatGPT was used throughout the development process to assist with project planning, code development, debugging, explanations of Python concepts, and dashboard improvements.
+
+I worked through the project incrementally, reviewed and tested the code, asked questions about unfamiliar concepts, and made decisions regarding the project's functionality and design. GitHub commits document the progression of the project from initial data acquisition to the completed interactive dashboard.
