@@ -26,6 +26,11 @@ st.write(
 
 #Locate the processed datasets
 data_dir = Path(__file__).resolve().parent / "data"
+#If main.py has not been run yet, the processed datasets will not exist
+#and user is instructed to run main.py first.
+if not (data_dir / "monthly_data.csv").exists() or not (data_dir / "quarterly_data.csv").exists():
+    st.error("Financial data unavailable. Please run main.py first.")
+    st.stop()
 
 #Load monthly and quarterly data
 monthly_data = pd.read_csv(
@@ -84,7 +89,7 @@ selected_markets = st.sidebar.multiselect(
 filtered_data = df.copy()
 
 if selected_year != "All Years":
-    filtered_data = filtered_dafta[
+    filtered_data = filtered_data[
         filtered_data["Year"] == selected_year
     ]
 
