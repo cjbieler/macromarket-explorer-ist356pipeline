@@ -27,6 +27,12 @@ def plot_market_returns(row, markets):
     fig, ax = plt.subplots(figsize=(8, 4))
 
     ax.bar(labels, returns, color=colors)
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.2f%%", padding=3)
+
+    ax.margins(y=0.20)
+    ax.grid(axis="y", alpha=0.3)
+    ax.set_axisbelow(True)
     ax.axhline(0, color="black", linewidth=0.8)
     ax.set_ylabel("Return (%)")
     ax.set_title("Market Performance")
@@ -80,7 +86,15 @@ def plot_rate_environments(df, markets):
     fig, ax = plt.subplots(figsize=(8, 4))
 
     average_returns.plot(kind="bar", ax=ax)
+    #allows chart to read negative values and display them correctly
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.2f%%", padding=3, fontsize=8)
 
+    # Improve readability
+    ax.margins(y=0.20)
+    ax.grid(axis="y", alpha=0.3)
+    ax.set_axisbelow(True)
+    #-----------------------------------------------------
     ax.axhline(0, color="black", linewidth=0.8)
     ax.set_title("Average Returns by Rate Environment")
     ax.set_ylabel("Average Return (%)")
